@@ -1,0 +1,372 @@
+<!--   
+  🌍 Licencia de uso libre — Ética y sin restricciones:
+    Este código es de dominio público ético: 
+    Puedes usarlo, modificarlo y redistribuirlo libremente — 
+    incluso con fines comerciales — sin pedir permiso.
+
+    Solo se pide, como gesto de respeto mutuo:
+    ✅ Mencionar la autoría si el uso es público o derivado significativo.
+    ✅ No atribuir falsamente a terceros como creador original.
+    ✅ Preservar esta nota de licencia en copias del código fuente.
+
+    Inspirado en los principios de la ciencia abierta y la exploración espacial compartida.
+    Hecho con humildad, por el orgullo de llevar el nombre de México al espacio.
+    
+    — Victor Manuel Carreño Garavito | hhttps://www.linkedin.com/in/victorcarg
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tripulación STS-61B</title>
+  <style>
+    /* 
+      === ESTILOS GLOBALES ===
+      Fondo negro espacial, tipografía moderna y legible.
+      Colores en blanco/azul para respetar la identidad visual
+      del proyecto (similar al sitio de Rodolfo Neri Vela).
+    */
+    body {
+      margin: 0;
+      background: #000;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      color: white;
+    }
+
+    /* 
+      === ENCABEZADO DE LA MISIÓN ===
+      Centrado, con máximo ancho para lectura cómoda en escritorio.
+      Uso de text-shadow para dar efecto "neón espacial" sutil (inspirado en branding técnico-espacial).
+    */
+    .mission-header {
+      text-align: center;
+      padding: 40px 20px 30px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .mission-title {
+      font-size: 32px;
+      font-weight: 900;
+      color: #fff;
+      margin: 0 0 12px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      text-shadow: 0 0 8px rgba(142, 213, 0, 0.6); /* efecto verde neón suave */
+    }
+
+    .mission-subtitle {
+      font-size: 18px;
+      font-weight: 700;
+      color: #ccc;
+      margin: 0 0 20px;
+      opacity: 0.9;
+    }
+
+    .mission-description {
+      font-size: 14px;
+      line-height: 1.6;
+      color: #eee;
+      max-width: 700px;
+      margin: 0 auto;
+      font-weight: 400;
+    }
+
+    /* 
+      === CONTENEDOR DE TARJETAS ===
+      Uso de flex-wrap para responsividad móvil.
+      Gap de 25px para espaciado equilibrado (evita aglomeración visual).
+    */
+    .cards-container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 25px;
+      padding: 0 20px 40px;
+    }
+
+    /* 
+      === TARJETAS GIRATORIAS (FLIP-CARD) ===
+      Cada tarjeta es un contenedor 3D con perspectiva.
+      Dimensiones fijas (200×280px) para consistencia visual y balance en grids.
+    */
+    .flip-card-container {
+      width: 200px;
+      height: 280px;
+      perspective: 1000px; /* profundidad 3D */
+    }
+
+    /*
+      Estilo base de la tarjeta:
+      - Borde metálico sutil (#141414 con gradiente de "costura")
+      - Animación de giro y hover con cubic-bezier para sensación física suave
+      - Sombra ambiental para elevar visualmente las tarjetas
+    */
+    .flip-card {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      cursor: pointer;
+      border: 3px solid #141414;
+      /* Degradado diagonal que simula costura metálica de traje espacial */
+      background: 
+        linear-gradient(135deg, #0000 18.75%, #f3f3f3 0 31.25%, #0000 0),
+        repeating-linear-gradient(45deg, #f3f3f3 -6.25% 6.25%, #141414 0 18.75%);
+      background-size: 60px 60px;
+      background-position: 0 0, 0 0;
+      background-color: #141414;
+      box-shadow: rgba(142, 142, 142, 0.3) 0px 30px 30px -10px;
+    }
+
+    /* 
+      Efecto hover: desplaza el patrón de costura y añade inclinación 3D sutil.
+      Refuerza interactividad sin distraer.
+    */
+    .flip-card:hover {
+      background-position: -100px 100px, -100px 100px;
+      transform: rotate3d(0.5, 1, 0, 30deg); /* ligera inclinación orgánica */
+    }
+
+    /* 
+      Estado "girado": rotación Y de 180°.
+      El hover persiste incluso en estado girado (mejor UX).
+    */
+    .flip-card.flipped {
+      transform: rotateY(180deg);
+    }
+    .flip-card.flipped:hover {
+      transform: rotateY(180deg) rotate3d(0.5, 1, 0, 30deg);
+    }
+
+    /* 
+      Frente y dorso: capas absolutas, ocultas por backface-visibility.
+      Esto permite el efecto flip sin ver el "reverso" durante la animación.
+    */
+    .flip-card-front,
+    .flip-card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .flip-card-front {
+      overflow: hidden; /* evita desbordamiento de imagen */
+    }
+
+    /* Imagen de perfil: cubre 100% con object-fit, ligeramente elevada (z) */
+    .flip-card-front img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: translate3d(0, 0, 60px); /* pequeño offset Z para jerarquía */
+    }
+
+    /* 
+      === ETIQUETA DE NOMBRE Y ROL (FRONTAL) ===
+      ✅ CAMBIO SOLICITADO: color #0270e5 (azul tecnológico)
+      Fondo semi-transparente para legibilidad sobre cualquier foto.
+      Text-shadow suave para integración con fondo espacial.
+    */
+    .flip-card-front .label {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      background: rgba(20, 20, 20, 0.85);
+      color: #0270e5; /* ✅ USADO SEGÚN SOLICITUD */
+      font-size: 13px;
+      font-weight: 900;
+      text-align: center;
+      padding: 8px 0;
+      transform: translate3d(0, 0, 80px); /* encima de la imagen */
+      text-shadow: 0 0 4px rgba(2, 112, 229, 0.5); /* suave sombra azul */
+    }
+
+    .flip-card-front .label small {
+      font-weight: 700;
+      font-size: 11px;
+      opacity: 0.9;
+    }
+
+    /* 
+      === DORSO DE LA TARJETA ===
+      Fondo blanco, texto oscuro para alto contraste.
+      Padding interno cuidadosamente ajustado (25px top para centrado visual).
+      Contenido centrado, con transform Z para mantener jerarquía espacial.
+    */
+    .flip-card-back {
+      background: #fff;
+      color: #141414;
+      padding: 25px 20px 20px;
+      box-sizing: border-box;
+      transform: rotateY(180deg); /* invierte para que quede "mirando al frente" */
+      justify-content: center;
+      text-align: center;
+    }
+
+    .flip-card-back p {
+      margin: 0;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.5;
+      color: #141414;
+      transform: translate3d(0, 0, 40px); /* ligero frente Z */
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 
+    === SECCIÓN DE TRIPULACIÓN ===
+    Tarjetas responsivas con efecto flip (clic para girar).
+    Cada tarjeta contiene:
+      - Frente: foto + nombre y rol (en azul #0270e5)
+      - Dorso: biografía técnica/concisa (enfocada en relevancia histórica y técnica)
+    Imágenes alojadas en CDN del sitio de Rodolfo Neri Vela (optimizadas en AVIF).
+  -->
+  <div class="cards-container">
+
+    <!-- Brewster H. Shaw, Jr. -->
+    <div class="flip-card-container">
+      <div class="flip-card">
+        <div class="flip-card-front">
+          <img src="https://rodolfonerivela.com/wp-content/uploads/2025/10/Shaw-b-scaled.avif" alt="Brewster H. Shaw, Jr.">
+          <div class="label">
+            Brewster H. Shaw, Jr.<br><small>Comandante</small>
+          </div>
+        </div>
+        <div class="flip-card-back">
+          <p>
+            Especialista en operaciones de vuelo y liderazgo de misión. Nacido el 16 de mayo de 1945 en Michigan, EE.UU. Ingeniero mecánico y piloto de la Fuerza Aérea, comandó la STS-61B y participó en tres vuelos espaciales. Posteriormente ocupó cargos directivos en Boeing.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bryan D. O’Connor -->
+    <div class="flip-card-container">
+      <div class="flip-card">
+        <div class="flip-card-front">
+          <img src="https://rodolfonerivela.com/wp-content/uploads/2025/10/Bryan_D._OConnor-scaled.avif" alt="Bryan D. O’Connor">
+          <div class="label">
+            Bryan D. O’Connor<br><small>Piloto</small>
+          </div>
+        </div>
+        <div class="flip-card-back">
+          <p>
+            Especializado en maniobras orbitales y propulsión. Nacido el 6 de septiembre de 1946 en California, EE.UU. Ingeniero aeronáutico y oficial naval, piloto de STS-61B y comandante de STS-40.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mary L. Cleave -->
+    <div class="flip-card-container">
+      <div class="flip-card">
+        <div class="flip-card-front">
+          <img src="https://rodolfonerivela.com/wp-content/uploads/2025/10/960px-Mary_Cleave.avif" alt="Mary L. Cleave">
+          <div class="label">
+            Mary L. Cleave<br><small>Especialista de Misión</small>
+          </div>
+        </div>
+        <div class="flip-card-back">
+          <p>
+            Experta en soporte ambiental y operaciones científicas. Nacida el 5 de febrero de 1947 en Nueva York, EE.UU. Ingeniera ambiental, participó en STS-61B y STS-30. Falleció el 27 de noviembre de 2023.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sherwood C. Spring -->
+    <div class="flip-card-container">
+      <div class="flip-card">
+        <div class="flip-card-front">
+          <img src="https://rodolfonerivela.com/wp-content/uploads/2025/10/imagen_2025-10-22_101908509-scaled.avif" alt="Sherwood C. Spring">
+          <div class="label">
+            Sherwood C. Spring<br><small>Especialista de Misión</small>
+          </div>
+        </div>
+        <div class="flip-card-back">
+          <p>
+            Experto en actividades extravehiculares y construcción orbital. Nacido el 3 de septiembre de 1944 en Connecticut, EE.UU. Ingeniero aeroespacial y coronel del Ejército de EE.UU., realizó dos caminatas espaciales para ensamblaje orbital.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Jerry L. Ross -->
+    <div class="flip-card-container">
+      <div class="flip-card">
+        <div class="flip-card-front">
+          <img src="https://rodolfonerivela.com/wp-content/uploads/2025/10/imagen_2025-10-22_102057336.avif" alt="Jerry L. Ross">
+          <div class="label">
+            Jerry L. Ross<br><small>Especialista de Misión</small>
+          </div>
+        </div>
+        <div class="flip-card-back">
+          <p>
+            Experto en manipulación de carga útil y estructuras espaciales. Nacido el 20 de enero de 1948 en Indiana, EE.UU. Ingeniero mecánico y astronauta con siete vuelos espaciales, destacado en ensamblaje orbital y misiones técnicas.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Rodolfo Neri Vela -->
+    <div class="flip-card-container">
+      <div class="flip-card">
+        <div class="flip-card-front">
+          <img src="https://rodolfonerivela.com/wp-content/uploads/2025/10/s85-39865orig-scaled.avif" alt="Rodolfo Neri Vela">
+          <div class="label">
+            Rodolfo Neri Vela<br><small>Especialista de Carga Útil</small>
+          </div>
+        </div>
+        <div class="flip-card-back">
+          <p>
+            Primer astronauta mexicano.<br><br>
+            Especialista de carga útil y único representante de América Latina en su tripulación, llevó a cabo experimentos clave en microgravedad y comunicaciones satelitales, colocando a México en la historia de la exploración espacial.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charles D. Walker -->
+    <div class="flip-card-container">
+      <div class="flip-card">
+        <div class="flip-card-front">
+          <img src="https://rodolfonerivela.com/wp-content/uploads/2025/10/imagen_2025-10-22_102322760.avif" alt="Charles D. Walker">
+          <div class="label">
+            Charles D. Walker<br><small>Especialista de Carga Útil</small>
+          </div>
+        </div>
+        <div class="flip-card-back">
+          <p>
+            Especialista en procesamiento de materiales en microgravedad. Nacido el 29 de agosto de 1948 en Indiana, EE.UU. Ingeniero aeronáutico de McDonnell Douglas, pionero en la participación del sector privado en misiones tripuladas.
+          </p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 
+    === SCRIPT DE INTERACCIÓN ===
+    Cada tarjeta responde a clics: toggle de clase 'flipped'.
+    Ligero y sin dependencias (vanilla JS).
+    Ideal para integración futura con React o CMS (como Divi/WordPress).
+  -->
+  <script>
+    document.querySelectorAll('.flip-card').forEach(card => {
+      card.addEventListener('click', function() {
+        this.classList.toggle('flipped');
+      });
+    });
+  </script>
+
+</body>
+</html>
